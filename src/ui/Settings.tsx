@@ -46,7 +46,7 @@ export function SettingsPage({ profile }: { profile: Profile }) {
       {quota && <p>{quota.used} appels à l'agent sur {quota.quota} ce mois-ci.</p>}
       <div className="row"><button className="btn" onClick={download}>{import.meta.env.MODE === "page" ? "Copier" : "Télécharger"} mes données</button><button className="btn" onClick={() => void account.signOut()}>{account.demo ? "Quitter la démo" : "Se déconnecter"}</button></div>
       <details><summary>Supprimer {account.demo ? "les données de la démo" : "mon compte"}</summary><div className="stack">
-        <p>Tes histoires, tes posts et tes règles seront effacés définitivement.</p>
+        <p>Tes pages, tes posts et tes règles seront effacés définitivement.</p>
         <label htmlFor="sure">Écris SUPPRIMER pour confirmer</label><input id="sure" autoComplete="off" value={sure} onChange={(e) => setSure(e.target.value)} />
         <div><button className="btn danger" disabled={sure !== "SUPPRIMER" || !!busy} onClick={() => run("delete", () => account.deleteAccount())}>Supprimer définitivement</button></div></div></details></section></>;
 }

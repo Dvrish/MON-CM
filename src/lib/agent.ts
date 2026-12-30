@@ -5,6 +5,7 @@ import type { Data, Store } from "./store";
 import { rhythm } from "./adapt";
 
 const id = () => crypto.randomUUID();
+const clean = (h: string[]) => [...new Set(h.map((x) => x.trim().slice(0, 160)).filter(Boolean))].slice(0, 6);
 const now = () => new Date().toISOString();
 
 /** Les étapes de l'agent. L'interview passe toujours avant l'écriture. */
@@ -31,10 +32,10 @@ export class Agent {
     }
     let story_id = story?.id ?? null;
     if (story) {
-      await this.store.update("stories", story.id, { story: `${story.story}\n${r.story || answer}`.slice(0, 8000), result: story.result || r.result.slice(0, 1000), lesson: story.lesson || r.lesson.slice(0, 1000) });
+      await this.store.update("stories", story.id, { story: `${story.story}\n${r.story || answer}`.slice(0, 8000), result: story.result || r.result.slice(0, 1000), lesson: story.lesson || r.lesson.slice(0, 1000), highlights: clean([...(story.highlights ?? []), ...r.highlights]), note: r.note.slice(0, 160) || story.note });
     } else {
       story_id = id();
-      await this.store.insert("stories", { id: story_id, user_id: this.userId, title: (r.title || "Mon histoire").slice(0, 160), story: (r.story || answer).slice(0, 8000), result: r.result.slice(0, 1000), lesson: r.lesson.slice(0, 1000), created_at: now() });
+      await this.store.insert("stories", { id: story_id, user_id: this.userId, title: (r.title || "Mon histoire").slice(0, 160), story: (r.story || answer).slice(0, 8000), result: r.result.slice(0, 1000), lesson: r.lesson.slice(0, 1000), highlights: clean(r.highlights), note: r.note.slice(0, 160), created_at: now() });
     }
     await this.store.update("questions", q.id, { turns, status: "done", story_id });
     return "saved";
@@ -58,7 +59,7 @@ export class Agent {
 
   async approve(p: Post, text: string) {
     if (!text.trim()) throw new Error("Le texte est vide.");
-    if (hasHole(text)) throw new Error("Il reste un trou entre crochets. Complète-le avant d'approuver.");
+    if (hasHole(text)) throw new Error("Il reste un trou entre crochets. Complète-le avant de garder le texte.");
     await this.store.update("posts", p.id, { text, status: "approved", decided_at: now() });
   }
   async refuse(p: Post, reason: string, asRule: boolean) {

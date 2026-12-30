@@ -15,12 +15,11 @@ export function Login({ db, onDemo }: { db: SupabaseClient | null; onDemo(kind: 
   return <main className="login">
     <div className="pitch">
       <Brand />
-      <h1>Tu racontes. Ton CM écrit.</h1>
-      <p>MON-CM te pose une question sur ce que tu as vécu, puis en tire des posts pour chaque réseau. Rien ne part sans ton accord.</p>
-      <div className="talk" aria-hidden="true">
-        <p>Qu'est-ce que tu as réglé cette semaine que personne n'a vu ?</p>
-        <p>Une livraison bloquée. J'ai rappelé quatre fournisseurs avant midi.</p>
-        <p><b>LinkedIn</b> Quatre appels, une matinée, et le chantier a pu continuer…</p>
+      <h1>Raconte ta journée. Trouve tes posts.</h1>
+      <p>MON-CM est un carnet. Tu y écris ce que tu as vécu, ton CM surligne ce qui mérite un post et rédige pour chaque réseau. Rien ne part sans ton accord.</p>
+      <div className="spread mini" aria-hidden="true">
+        <div className="sheet"><p className="date">Mercredi 30 décembre</p><p className="ink">Livraison bloquée ce matin. J'ai rappelé <mark>quatre fournisseurs avant midi</mark>. Le chantier a pu continuer.</p><p className="margin-note">Ça, c'est un post !</p></div>
+        <div className="sticky linkedin"><b>LinkedIn</b><span>Quatre appels, une matinée, et le chantier repart…</span></div>
       </div>
     </div>
     <div className="door">
@@ -35,8 +34,8 @@ export function Login({ db, onDemo }: { db: SupabaseClient | null; onDemo(kind: 
           {error && <p className="error" role="alert">{error}</p>}
         </form>}
       <h3>Découvrir sans compte</h3>
-      <button className={configured ? "btn" : "btn main"} onClick={() => onDemo("example")}>Visiter un espace déjà rempli</button>
-      <button className="btn" onClick={() => onDemo("own")}>Essayer avec mes histoires</button>
+      <button className={configured ? "btn" : "btn main"} onClick={() => onDemo("example")}>Feuilleter un carnet déjà rempli</button>
+      <button className="btn" onClick={() => onDemo("own")}>Ouvrir mon propre carnet</button>
       <p className="hint">Tout reste dans ce navigateur.</p>
     </div>
   </main>;

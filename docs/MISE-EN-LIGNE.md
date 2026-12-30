@@ -3,7 +3,7 @@
 ## 1. Supabase (comptes et données)
 
 1. Créer un projet sur supabase.com.
-2. Dans **SQL Editor**, coller et exécuter `supabase/migrations/20261230000001_init.sql`.
+2. Dans **SQL Editor**, exécuter les fichiers de `supabase/migrations/`, dans l'ordre de leur nom.
 3. Dans **Authentication**, garder la connexion par e-mail et régler l'adresse du site (Site URL) sur celle de l'étape 3.
 4. Relever l'adresse du projet, la clé publique (`anon`) et la clé secrète (`service_role`).
 

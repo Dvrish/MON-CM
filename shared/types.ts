@@ -8,7 +8,7 @@ export interface Profile {
   user_id: string; name: string; job: string; goal: string; networks: Network[]; hours: number;
   pillars: string[]; voice: string; limits: string; posts_per_week: number;
 }
-export interface Story { id: string; user_id: string; title: string; story: string; result: string; lesson: string; created_at: string }
+export interface Story { id: string; user_id: string; title: string; story: string; result: string; lesson: string; highlights: string[]; note: string; created_at: string }
 export interface Turn { q: string; a: string | null }
 export interface Question {
   id: string; user_id: string; turns: Turn[]; status: "open" | "done" | "skipped";

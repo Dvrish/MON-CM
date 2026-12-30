@@ -5,7 +5,7 @@ import { buildPrompt, type AiContext } from "../shared/ai";
 const ctx: AiContext = {
   profile: { user_id: "u", name: "Awa", job: "Indépendante", goal: "Trouver des clients", networks: ["linkedin", "tiktok"], hours: 3, pillars: [], voice: "", limits: "Ne pas citer mon client", posts_per_week: 2 },
   stories: [], questions: [], rules: [{ id: "r", user_id: "u", text: "Toujours remercier l'équipe", created_at: "" }],
-  story: { id: "s", user_id: "u", title: "Le salon", story: "J'ai tenu le stand", result: "", lesson: "", created_at: "" },
+  story: { id: "s", user_id: "u", title: "Le salon", story: "J'ai tenu le stand", result: "", lesson: "", highlights: [], note: "", created_at: "" },
 };
 let deps: { [K in keyof AiDeps]: ReturnType<typeof vi.fn> };
 beforeEach(() => {

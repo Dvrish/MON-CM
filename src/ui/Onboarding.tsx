@@ -30,7 +30,7 @@ export function Onboarding() {
     <form onSubmit={(e) => { e.preventDefault(); if (ok) void next(); }}>
       <p className="hint">Étape {step + 1} sur 4</p>
       <progress value={step + 1} max={4} aria-label="Progression" />
-      {step === 0 && <><h1 ref={title} tabIndex={-1}>On fait connaissance ?</h1>
+      {step === 0 && <><h1 ref={title} tabIndex={-1}>Ce carnet appartient à…</h1>
         <label htmlFor="name">Ton prénom</label><input id="name" maxLength={80} autoComplete="given-name" value={name} onChange={(e) => setName(e.target.value)} />
         <Choices legend="Ta situation" name="job" value={job} onPick={(v) => { setJob(v as JobId); setNets(null); }} options={JOBS.map((j) => ({ value: j.id, label: j.label, hint: j.hint }))} /></>}
       {step === 1 && <><h1 ref={title} tabIndex={-1}>Qu'est-ce que tu veux obtenir ?</h1>
@@ -44,7 +44,7 @@ export function Onboarding() {
         </fieldset></>}
       <div className="row">
         {step > 0 && <button type="button" className="btn" onClick={() => setStep(step - 1)}>Retour</button>}
-        <button className="btn main" disabled={!ok || !!busy}>{step < 3 ? "Continuer" : busy ? "Préparation…" : "Créer mon espace"}</button>
+        <button className="btn main" disabled={!ok || !!busy}>{step < 3 ? "Continuer" : busy ? "Préparation…" : "Ouvrir mon carnet"}</button>
       </div>
     </form>
   </main>;

@@ -1,5 +1,5 @@
-import "@fontsource-variable/manrope";
-import "@fontsource-variable/sora";
+import "@fontsource/gochi-hand";
+import "@fontsource-variable/nunito-sans";
 import "./styles.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

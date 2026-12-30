@@ -25,6 +25,7 @@ test("parcours complet : question, relance unique, histoire, textes, validation,
   expect(await agent.answer(d.questions[0]!, undefined, "oui")).toBe("saved"); // jamais deux relances
   d = await store.load();
   expect(d.stories).toHaveLength(1);
+  expect(d.stories[0]!.note).not.toBe("");
   expect(today(d, profile).next).toBe("write");
   expect(await agent.draft(d.stories[0]!, false)).toBe("written");
   d = await store.load();
@@ -41,7 +42,7 @@ test("parcours complet : question, relance unique, histoire, textes, validation,
 });
 
 test("sans matière, l'agent pose une question au lieu d'écrire", async () => {
-  await store.insert("stories", { id: "s", user_id: "demo", title: "Le salon", story: "C'était bien", result: "", lesson: "", created_at: "2026-01-01" });
+  await store.insert("stories", { id: "s", user_id: "demo", title: "Le salon", story: "C'était bien", result: "", lesson: "", highlights: [], note: "", created_at: "2026-01-01" });
   const ai = { run: async () => ({ ready: false, question: "Ton rôle ?", items: [] }) } as unknown as Ai;
   const a = new Agent(store, ai, "demo");
   const s = (await store.load()).stories[0]!;
@@ -53,6 +54,7 @@ test("sans matière, l'agent pose une question au lieu d'écrire", async () => {
   await agent.answer(d.questions[0]!, s, LONG); // complète l'histoire, n'en crée pas une autre
   expect((await store.load()).stories).toHaveLength(1);
   expect((await store.load()).stories[0]!.story).toContain("12 jours");
+  expect((await store.load()).stories[0]!.highlights).toContain("12 jours");
 });
 
 test("une question passée n'est pas reposée", async () => {

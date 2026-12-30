@@ -1,6 +1,7 @@
 import type { Network, Post } from "../../shared/types";
 import type { AiOutput, AiRequest, AiTask } from "../../shared/ai";
 import { JOBS } from "./adapt";
+import { numbers } from "./marks";
 import type { Data } from "./store";
 
 export interface Ai { run<T extends AiTask>(req: Extract<AiRequest, { task: T }>): Promise<AiOutput[T]> }
@@ -76,7 +77,7 @@ export class DemoAi implements Ai {
       const vague = req.answer.length < 40;
       const story = q.turns.map((t, i) => (i === q.turns.length - 1 ? req.answer : t.a)).filter(Boolean).join("\n");
       const s = sentences(story);
-      return { vague, followup: vague ? "Donne-moi un détail concret : c'était quand, quel était ton rôle, ou combien de personnes ?" : "", title: short(s[0]!.replace(/[.!?…]+$/, ""), 60), story, result: "", lesson: s.find((x) => /\b(depuis|appris|retiens|maintenant)\b/i.test(x)) ?? "" };
+      return { vague, followup: vague ? "Donne-moi un détail concret : c'était quand, quel était ton rôle, ou combien de personnes ?" : "", title: short(sentences(req.answer)[0]!.replace(/[.!?…]+$/, ""), 60), story, highlights: numbers(story), note: numbers(story).length ? "Garde ce chiffre, il accroche !" : "Ça, c'est un post !", result: "", lesson: s.find((x) => /\b(depuis|appris|retiens|maintenant)\b/i.test(x)) ?? "" };
     }
     if (req.task === "draft") {
       const s = d.stories.find((x) => x.id === req.story_id)!;

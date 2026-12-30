@@ -2,28 +2,27 @@ import { Link } from "react-router";
 import type { Profile } from "../../shared/types";
 import { today } from "../lib/agent";
 import { useApp } from "./app";
-import { AskButton, QuestionCard } from "./Interview";
-import { WriteButton } from "./Stories";
+import { AskButton, QuestionForm } from "./actions";
+import { Sheet, Sticky, StoryPage, Tally, longDate } from "./Page";
 
-const s = (n: number) => (n > 1 ? "s" : "");
-
+/** La page du jour : à gauche ce qui s'est passé, à droite ce qu'on en fait. */
 export function TodayPage({ profile }: { profile: Profile }) {
   const { data } = useApp();
-  const t = today(data, profile);
-  return <><h1>{new Date().getHours() < 18 ? "Bonjour" : "Bonsoir"} {profile.name}</h1>
-    {t.next === "answer" ? <QuestionCard key={t.open!.id + t.open!.turns.length} q={t.open!} /> : <section className="ask">
-      {t.next === "review" && <><h2>{t.toReview.length} texte{s(t.toReview.length)} attend{t.toReview.length > 1 && "ent"} ton avis.</h2><Link className="btn main" to="/posts">Valider</Link></>}
-      {t.next === "publish" && <><h2>Un texte approuvé est prêt à partir.</h2><Link className="btn main" to="/posts">Copier et publier</Link></>}
-      {t.next === "write" && <><h2>« {t.unused[0]!.title} » ferait un bon post.</h2><WriteButton story={t.unused[0]!} main /></>}
-      {t.next === "ask" && <><h2>{data.stories.length ? "Une nouvelle histoire à raconter ?" : "Commençons par une première question."}</h2><AskButton /></>}
-      {t.next === "rest" && <><h2>Objectif de la semaine atteint. Tu peux souffler.</h2><AskButton label="Une question quand même" /></>}
-    </section>}
-    <section className="week"><h2>Ta semaine</h2>
-      <Bar label="Posts publiés" n={t.published} goal={t.goalPosts} /><Bar label="Questions répondues" n={t.answered} goal={t.goalQuestions} /></section>
-    <section><h2>Le trajet de tes idées</h2><ol className="flow">
-      {[["/histoires", data.stories.length, "Histoires"], ["/posts", t.toReview.length, "À valider"], ["/posts", t.toPublish.length, "À publier"], ["/posts", data.posts.filter((p) => p.status === "published").length, "Publiés"]].map(([to, n, l]) => <li key={l}><Link to={String(to)}><b>{n}</b>{l}</Link></li>)}</ol></section>
-  </>;
-}
-function Bar({ label, n, goal }: { label: string; n: number; goal: number }) {
-  return <div className="bar"><span>{label}</span><progress value={Math.min(n, goal)} max={goal} aria-label={label} /><b>{n} sur {goal}</b></div>;
+  const t = today(data, profile), now = new Date();
+  const fresh = data.stories.find((s) => new Date(s.created_at).toDateString() === now.toDateString()) ?? t.unused[0];
+  return <><h1>{now.getHours() < 18 ? "Bonjour" : "Bonsoir"} {profile.name}</h1>
+    <div className="spread">
+      {t.open ? <Sheet date={longDate(now)}><QuestionForm key={t.open.id + t.open.turns.length} q={t.open} /></Sheet>
+        : fresh ? <StoryPage key={fresh.id} story={fresh} />
+        : <Sheet date={longDate(now)}><h2>{t.next === "rest" ? "Semaine bien remplie. Tu peux souffler." : data.stories.length ? "Une nouvelle page blanche." : "Ta première page est blanche."}</h2>
+          <p className="ink">Une question, quelques lignes, et ton CM surligne ce qui mérite un post.</p><div><AskButton /></div></Sheet>}
+      <section className="desk"><h2>Ce qu'on en fait</h2>
+        {t.toReview.slice(0, 3).map((p) => <Sticky key={p.id} p={p} />)}
+        {t.toReview.length > 0 && <Link className="btn main" to="/posts">Relire {t.toReview.length > 1 ? `les ${t.toReview.length} textes` : "ce texte"}</Link>}
+        {t.toPublish.length > 0 && <p><Link to="/posts?voir=approved">{t.toPublish.length} texte{t.toPublish.length > 1 && "s"} prêt{t.toPublish.length > 1 && "s"} à publier</Link></p>}
+        {!t.toReview.length && !t.toPublish.length && <p className="hint">Les textes tirés de tes pages se collent ici.</p>}
+        <div className="week"><h3>Ta semaine</h3><Tally label="Posts publiés" n={t.published} goal={t.goalPosts} /><Tally label="Pages remplies" n={t.answered} goal={t.goalQuestions} /></div>
+        {!t.open && fresh && <div><AskButton plain label="Tourner la page : nouvelle question" /></div>}
+      </section>
+    </div></>;
 }

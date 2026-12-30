@@ -1,6 +1,6 @@
 # MON-CM
 
-Ton community manager qui t'interviewe avant d'écrire. MON-CM pose une question sur ce que tu as vécu, range la réponse, puis en tire un texte par réseau (LinkedIn, Instagram, TikTok, Facebook). Rien n'est publié sans validation.
+Un carnet qui trouve tes posts. MON-CM pose une question sur ce que tu as vécu, surligne ce qui a de la valeur dans ta réponse, puis en tire un texte par réseau (LinkedIn, Instagram, TikTok, Facebook). Rien n'est publié sans validation.
 
 ## Essayer tout de suite
 
@@ -14,7 +14,8 @@ Sans configuration, l'application s'ouvre en **mode démo** : données dans le n
 ## Ce que contient cette version
 
 - Accueil adaptatif en 4 étapes : situation, objectif, temps, réseaux. Il règle les thèmes, le ton et le rythme.
-- Question du jour, avec une seule relance si la réponse est vague.
+- Page du jour : une question, avec une seule relance si la réponse est vague.
+- Passages surlignés et note du CM dans la marge. Le carnet se feuillette page par page.
 - Un texte par réseau. S'il manque de la matière, l'agent pose une question au lieu d'écrire.
 - Approuver, corriger ou refuser. Un motif peut devenir une règle.
 - Comptes par lien e-mail, export et suppression des données.

@@ -16,6 +16,7 @@ export const OUTPUT = {
   answer: z.object({
     vague: z.boolean(), followup: z.string(),
     title: z.string(), story: z.string(), result: z.string(), lesson: z.string(),
+    highlights: z.array(z.string()), note: z.string(),
   }),
   draft: z.object({
     ready: z.boolean(), question: z.string(),
@@ -76,6 +77,8 @@ ${turns}
 ${c.story ? `Cette réponse complète l'histoire : ${c.story.title} | ${c.story.story}` : ""}
 
 Extrais la matière sans rien ajouter, en gardant les mots de la personne quand ils sont vivants. "story" est à la première personne. "result" et "lesson" restent vides si elle ne les a pas dits.
+"highlights" contient 1 à 3 passages courts recopiés à l'identique depuis "story" : les chiffres, décisions ou émotions qui feraient un bon post.
+"note" est ton mot dans la marge du carnet, 60 caractères maximum, chaleureux et précis, par exemple « Le détail des voisins, c'est ton accroche ! ».
 "vague" vaut true seulement si la réponse est inutilisable sans une précision (chiffre, date, rôle) ; "followup" contient alors une seule relance courte, sinon une chaîne vide.`;
     }
     case "draft":
