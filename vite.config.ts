@@ -12,7 +12,7 @@ const singleFile = (): Plugin => ({
     const icon = `data:image/svg+xml;base64,${readFileSync("public/icon.svg").toString("base64")}`;
     const css = read(".css"), js = read(".js").replaceAll("</script", "<\\/script").replaceAll("./icon.svg", icon);
     const page = readFileSync(`${OUT}/index.html`, "utf8")
-      .replace(/<link rel="(icon|stylesheet|modulepreload)"[^>]*>|<script type="module"[^>]*><\/script>/g, "")
+      .replace(/<link rel="(icon|apple-touch-icon|stylesheet|modulepreload)"[^>]*>|<script type="module"[^>]*><\/script>/g, "")
       .replace("</head>", () => `<style>${css}</style></head>`)
       .replace("</body>", () => `<script type="module">${js}</script></body>`);
     writeFileSync(`${OUT}/index.html`, page);
