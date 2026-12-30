@@ -46,7 +46,10 @@ export function Login({ db, onDemo }: { db: SupabaseClient | null; onDemo(kind: 
       <button className={configured ? "btn" : "btn main"} onClick={() => onDemo("example")}>Feuilleter un carnet déjà rempli</button>
       <button className="btn" onClick={() => onDemo("own")}>Ouvrir mon propre carnet</button>
       <p className="hint">Tout reste dans ce navigateur.</p>
+      <Legal />
     </div>
   </main>;
 }
+const SITE = import.meta.env.MODE === "page" ? "https://mon-cm.vercel.app" : "";
+export const Legal = () => <p className="hint"><a href={`${SITE}/confidentialite`}>Confidentialité</a> · <a href={`${SITE}/conditions`}>Conditions</a></p>;
 export const Brand = () => <div className="brand"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width="36" height="36" />MON-CM</div>;
