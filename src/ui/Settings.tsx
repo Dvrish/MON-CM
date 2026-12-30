@@ -13,7 +13,11 @@ export function SettingsPage({ profile }: { profile: Profile }) {
   useEffect(() => { account.quota().then(setQuota, () => {}); }, [account]);
   const set = <K extends keyof Profile>(k: K, v: Profile[K]) => setF({ ...f, [k]: v });
   const save = async () => { if (await saveProfile({ ...f, name: f.name.trim(), pillars: pillars.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 6) })) notify("Réglages enregistrés."); };
-  const download = () => {
+  const download = async () => {
+    if (import.meta.env.MODE === "page") { // les téléchargements sont bloqués dans une page Claude
+      try { await navigator.clipboard.writeText(JSON.stringify(data, null, 2)); notify("Données copiées."); } catch { notify("Copie bloquée par le navigateur."); }
+      return;
+    }
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
     a.download = "mon-cm-mes-donnees.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
@@ -40,7 +44,7 @@ export function SettingsPage({ profile }: { profile: Profile }) {
     <section className="stack"><h2>Compte</h2>
       {account.email && <p>{account.email}</p>}
       {quota && <p>{quota.used} appels à l'agent sur {quota.quota} ce mois-ci.</p>}
-      <div className="row"><button className="btn" onClick={download}>Télécharger mes données</button><button className="btn" onClick={() => void account.signOut()}>{account.demo ? "Quitter la démo" : "Se déconnecter"}</button></div>
+      <div className="row"><button className="btn" onClick={download}>{import.meta.env.MODE === "page" ? "Copier" : "Télécharger"} mes données</button><button className="btn" onClick={() => void account.signOut()}>{account.demo ? "Quitter la démo" : "Se déconnecter"}</button></div>
       <details><summary>Supprimer {account.demo ? "les données de la démo" : "mon compte"}</summary><div className="stack">
         <p>Tes histoires, tes posts et tes règles seront effacés définitivement.</p>
         <label htmlFor="sure">Écris SUPPRIMER pour confirmer</label><input id="sure" autoComplete="off" value={sure} onChange={(e) => setSure(e.target.value)} />

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { DemoAi, ServerAi, type Ai } from "../lib/ai";
+import { exampleData } from "../lib/example";
 import { LocalStore, SupabaseStore, type Store } from "../lib/store";
 import { AppProvider } from "./app";
 import { Login } from "./Login";
@@ -8,23 +9,39 @@ import { Shell } from "./Shell";
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+/** Stockage du navigateur, ou mémoire s'il est bloqué (navigation privée, page intégrée). */
+const memory = new Map<string, string>();
+const fallback = { getItem: (k: string) => memory.get(k) ?? null, setItem: (k: string, v: string) => void memory.set(k, v), removeItem: (k: string) => void memory.delete(k) };
+const storage = (): Pick<Storage, "getItem" | "setItem" | "removeItem"> => { try { localStorage.setItem("mon-cm:test", "1"); localStorage.removeItem("mon-cm:test"); return localStorage; } catch { return fallback; } };
+
 export const configured = Boolean(URL_ && KEY);
 
-export interface Account { id: string; email: string; demo: boolean; store: Store; ai: Ai; quota(): Promise<{ used: number; quota: number } | null>; signOut(): Promise<void>; deleteAccount(): Promise<void> }
+export interface Account { id: string; email: string; demo: false | "own" | "example"; aiLabel: string; store: Store; ai: Ai; quota(): Promise<{ used: number; quota: number } | null>; signOut(): Promise<void>; tryOwn?(): void; deleteAccount(): Promise<void> }
 
-const DEMO_FLAG = "mon-cm:demo-open", DEMO_DATA = "mon-cm:demo";
-function demoAccount(leave: () => void): Account {
-  const store = new LocalStore(localStorage, DEMO_DATA);
+const DEMO_FLAG = "mon-cm:demo-open";
+type DemoKind = "own" | "example";
+/** Page Claude (npm run build:page) : l'IA y est fournie par le compte de la personne. */
+const PAGE = import.meta.env.MODE === "page";
+
+async function demoAccount(kind: DemoKind, open: (k: DemoKind | null) => void): Promise<Account> {
+  // Deux emplacements séparés : ouvrir l'exemple n'efface jamais l'essai de la personne.
+  const key = kind === "own" ? "mon-cm:demo" : "mon-cm:exemple";
+  const store = new LocalStore(storage(), key);
+  if (kind === "example" && !(await store.load()).profile) storage().setItem(key, JSON.stringify(exampleData()));
+  const load = () => store.load();
+  const live = PAGE ? await (await import("../lib/claude-page")).pageAi(load) : null;
+  const leave = () => { storage().removeItem(DEMO_FLAG); if (kind === "example") storage().removeItem(key); open(null); };
   return {
-    id: "demo", email: "", demo: true, store, ai: new DemoAi(() => store.load()), quota: async () => null,
-    signOut: async () => { localStorage.removeItem(DEMO_FLAG); leave(); },
-    deleteAccount: async () => { localStorage.removeItem(DEMO_DATA); localStorage.removeItem(DEMO_FLAG); leave(); },
+    id: kind === "own" ? "demo" : "example", email: "", demo: kind, store, ai: live ?? new DemoAi(load), aiLabel: live ? "Textes écrits par Claude" : "Textes sans IA", quota: async () => null,
+    signOut: async () => leave(),
+    tryOwn: kind === "example" ? () => { storage().removeItem(key); open("own"); } : undefined,
+    deleteAccount: async () => { storage().removeItem(key); leave(); },
   };
 }
 function realAccount(db: SupabaseClient, id: string, email: string): Account {
   const token = async () => (await db.auth.getSession()).data.session?.access_token ?? "";
   return {
-    id, email, demo: false, store: new SupabaseStore(db, id), ai: new ServerAi(token),
+    id, email, demo: false, aiLabel: "", store: new SupabaseStore(db, id), ai: new ServerAi(token),
     quota: async () => { const { data } = await db.rpc("my_ai_quota").maybeSingle<{ used: number; quota: number }>(); return data; },
     signOut: async () => { await db.auth.signOut(); },
     deleteAccount: async () => {
@@ -39,10 +56,15 @@ export function Root() {
   const [db, setDb] = useState<SupabaseClient | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
   const [ready, setReady] = useState(!configured);
-  const openDemo = () => { try { localStorage.setItem(DEMO_FLAG, "1"); } catch { /* navigation privée */ } setAccount(demoAccount(() => setAccount(null))); };
+  const openDemo = (kind: DemoKind | null) => {
+    if (!kind) return setAccount(null);
+    storage().setItem(DEMO_FLAG, kind);
+    void demoAccount(kind, openDemo).then(setAccount);
+  };
 
   useEffect(() => {
-    if (localStorage.getItem(DEMO_FLAG)) openDemo();
+    const flag = storage().getItem(DEMO_FLAG);
+    if (flag) openDemo(flag === "example" ? "example" : "own");
     if (!configured) return;
     let off = () => {}, gone = false;
     void import("@supabase/supabase-js").then(({ createClient }) => {

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { NETWORK_LABEL, type Network } from "../../shared/types";
 import { GOALS, HOURS, JOBS, rhythm, startingProfile, suggestedNetworks, type JobId } from "../lib/adapt";
+import { useNavigate } from "react-router";
 import { useApp } from "./app";
 import { Brand } from "./Login";
 
 export function Onboarding() {
   const { account, saveProfile, busy } = useApp();
+  const go = useNavigate();
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
   const [job, setJob] = useState<JobId | null>(null);
@@ -20,6 +22,7 @@ export function Onboarding() {
   const ok = [name.trim() && job, goal, hours, chosen.length][step];
   const next = async () => {
     if (step < 3) return setStep(step + 1);
+    go("/", { replace: true });
     await saveProfile({ user_id: account.id, name: name.trim(), ...startingProfile({ job: job!, goal, networks: chosen, hours }) });
   };
   return <main className="onboard">

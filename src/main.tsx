@@ -3,7 +3,10 @@ import "@fontsource-variable/sora";
 import "./styles.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter } from "react-router";
+import { BrowserRouter, MemoryRouter } from "react-router";
 import { Root } from "./ui/Root";
 
-createRoot(document.getElementById("root")!).render(<StrictMode><BrowserRouter><Root /></BrowserRouter></StrictMode>);
+// Dans une page Claude, l'adresse n'appartient pas à l'application.
+const Router = import.meta.env.MODE === "page" ? MemoryRouter : BrowserRouter;
+
+createRoot(document.getElementById("root")!).render(<StrictMode><Router><Root /></Router></StrictMode>);

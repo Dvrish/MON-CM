@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { configured } from "./Root";
 
-export function Login({ db, onDemo }: { db: SupabaseClient | null; onDemo(): void }) {
+export function Login({ db, onDemo }: { db: SupabaseClient | null; onDemo(kind: "own" | "example"): void }) {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
   const [error, setError] = useState("");
@@ -24,7 +24,7 @@ export function Login({ db, onDemo }: { db: SupabaseClient | null; onDemo(): voi
       </div>
     </div>
     <div className="door">
-      <h2>Entrer</h2>
+      {configured && <h2>Entrer</h2>}
       {state === "sent"
         ? <p role="status">Un lien de connexion est parti vers <b>{email}</b>. Ouvre-le sur cet appareil.</p>
         : configured && <form onSubmit={send}>
@@ -34,9 +34,11 @@ export function Login({ db, onDemo }: { db: SupabaseClient | null; onDemo(): voi
           <p className="hint">Sans mot de passe. Un compte est créé à la première connexion.</p>
           {error && <p className="error" role="alert">{error}</p>}
         </form>}
-      <button className={configured ? "btn" : "btn main"} onClick={onDemo}>Essayer la démo</button>
-      <p className="hint">La démo garde tout dans ce navigateur et utilise des modèles simples, sans IA.</p>
+      <h3>Découvrir sans compte</h3>
+      <button className={configured ? "btn" : "btn main"} onClick={() => onDemo("example")}>Visiter un espace déjà rempli</button>
+      <button className="btn" onClick={() => onDemo("own")}>Essayer avec mes histoires</button>
+      <p className="hint">Tout reste dans ce navigateur.</p>
     </div>
   </main>;
 }
-export const Brand = () => <div className="brand"><img src="/icon.svg" alt="" width="36" height="36" />MON-CM</div>;
+export const Brand = () => <div className="brand"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width="36" height="36" />MON-CM</div>;

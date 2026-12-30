@@ -30,9 +30,11 @@ export function Shell() {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg><span>{label}</span>
         {to === "/posts" && waiting > 0 && <b className="badge" aria-label={`${waiting} à valider`}>{waiting}</b>}
       </NavLink>)}</nav>
-      {account.demo && <p className="demo">Démo : données dans ce navigateur, textes sans IA.</p>}
+      {account.demo && <p className="demo">{account.demo === "example" ? "Exemple fictif" : "Démo dans ce navigateur"}. {account.aiLabel}.</p>}
     </header>
-    <main className="page"><Routes>
+    <main className="page">
+      {account.tryOwn && <p className="tour"><span>Tu visites l'espace d'Awa, une traiteur imaginaire. Tu peux tout toucher.</span><button className="btn" onClick={account.tryOwn}>Essayer avec mes histoires</button></p>}
+      <Routes>
       <Route path="/" element={<TodayPage profile={data.profile} />} />
       <Route path="/interview" element={<InterviewPage />} />
       <Route path="/posts" element={<PostsPage />} />
