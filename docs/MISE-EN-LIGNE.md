@@ -7,6 +7,14 @@
 3. Dans **Authentication**, garder la connexion par e-mail et régler l'adresse du site (Site URL) sur celle de l'étape 3.
 4. Relever l'adresse du projet, la clé publique (`anon`) et la clé secrète (`service_role`).
 
+### Connexion avec Google (conseillée pour commencer)
+
+1. Dans Google Cloud, créer un identifiant OAuth « Application Web » avec, comme adresse de redirection, celle affichée par Supabase dans **Authentication > Providers > Google** (elle finit par `/auth/v1/callback`).
+2. Recopier l'identifiant et le secret Google dans cette même page de Supabase, jamais dans le dépôt.
+3. Dans Vercel, ajouter `VITE_GOOGLE_LOGIN=1` et, tant qu'aucun service d'e-mail n'est branché, `VITE_EMAIL_LOGIN=0`.
+
+### Connexion par e-mail
+
 Avant d'ouvrir au public, brancher un vrai service d'envoi d'e-mails (SMTP) : celui fourni par défaut est réservé aux essais.
 
 ## 2. Claude (IA)

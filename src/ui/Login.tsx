@@ -2,6 +2,8 @@ import { useState, type FormEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { configured } from "./Root";
 
+const GOOGLE = import.meta.env.VITE_GOOGLE_LOGIN === "1", EMAIL = import.meta.env.VITE_EMAIL_LOGIN !== "0";
+
 export function Login({ db, onDemo }: { db: SupabaseClient | null; onDemo(kind: "own" | "example"): void }) {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
@@ -11,6 +13,12 @@ export function Login({ db, onDemo }: { db: SupabaseClient | null; onDemo(kind: 
     setState("busy"); setError("");
     const { error } = await db.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin } });
     if (error) { console.error(error.message); setState("idle"); setError("Le lien n'a pas pu être envoyé. Vérifie l'adresse et réessaie dans une minute."); } else setState("sent");
+  };
+  const google = async () => {
+    if (!db) return;
+    setError("");
+    const { error } = await db.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin } });
+    if (error) { console.error(error.message); setError("La connexion avec Google n'a pas démarré. Réessaie."); }
   };
   return <main className="login">
     <div className="pitch">
@@ -24,15 +32,16 @@ export function Login({ db, onDemo }: { db: SupabaseClient | null; onDemo(kind: 
     </div>
     <div className="door">
       {configured && <h2>Entrer</h2>}
+      {configured && GOOGLE && <button className="btn main" disabled={!db} onClick={google}>Continuer avec Google</button>}
       {state === "sent"
         ? <p role="status">Un lien de connexion est parti vers <b>{email}</b>. Ouvre-le sur cet appareil.</p>
-        : configured && <form onSubmit={send}>
+        : configured && EMAIL && <form onSubmit={send}>
           <label htmlFor="email">Ton e-mail</label>
           <input id="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <button className="btn main" disabled={state === "busy" || !db}>{state === "busy" ? "Envoi…" : "Recevoir mon lien de connexion"}</button>
+          <button className={GOOGLE ? "btn" : "btn main"} disabled={state === "busy" || !db}>{state === "busy" ? "Envoi…" : "Recevoir mon lien de connexion"}</button>
           <p className="hint">Sans mot de passe. Un compte est créé à la première connexion.</p>
-          {error && <p className="error" role="alert">{error}</p>}
         </form>}
+      {error && <p className="error" role="alert">{error}</p>}
       <h3>Découvrir sans compte</h3>
       <button className={configured ? "btn" : "btn main"} onClick={() => onDemo("example")}>Feuilleter un carnet déjà rempli</button>
       <button className="btn" onClick={() => onDemo("own")}>Ouvrir mon propre carnet</button>
