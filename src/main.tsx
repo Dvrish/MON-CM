@@ -1,4 +1,6 @@
 import "@fontsource/gochi-hand";
+import "@fontsource/patrick-hand/latin-400.css";
+import "@fontsource/playwrite-fr-moderne/latin-400.css";
 import "@fontsource-variable/nunito-sans";
 import "./styles.css";
 import { StrictMode } from "react";
